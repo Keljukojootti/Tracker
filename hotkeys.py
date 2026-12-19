@@ -95,7 +95,7 @@ def _validate_pay(s):
     if s == "":
         return 0.0  # empty = 0
     try:
-        v = float(s)
+        v = float(s.replace(",", "."))
         if v < 0:
             return "Must be non-negative"
         return v

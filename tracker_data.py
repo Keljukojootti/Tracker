@@ -104,9 +104,22 @@ def load_defaults():
             data = json.load(f)
         if not isinstance(data, dict):
             raise ValueError("defaults file is not a JSON object")
-        return {"pay_per_hour": data.get("pay_per_hour") or 0.0,
-                "evening_bonus": data.get("evening_bonus") or 0.0,
-                "night_bonus": data.get("night_bonus") or 0.0}
+
+        def _num(v):
+            if isinstance(v, (int, float)):
+                return float(v)
+            if isinstance(v, str):
+                try:
+                    return float(v.replace(",", "."))
+                except ValueError:
+                    return 0.0
+            return 0.0
+
+        return {
+            "pay_per_hour": _num(data.get("pay_per_hour")),
+            "evening_bonus": _num(data.get("evening_bonus")),
+            "night_bonus": _num(data.get("night_bonus")),
+        }
     except (FileNotFoundError, OSError, ValueError):
         return _empty_defaults()
 
@@ -221,6 +234,19 @@ def calculate_pay(entries, pay_per_hour, evening_bonus, night_bonus):
     pay_per_hour is applied to the total worked hours (all minutes).
     Bonuses are applied to their band minutes on top.
     """
+    def _num(v):
+        if isinstance(v, (int, float)):
+            return float(v)
+        if isinstance(v, str):
+            try:
+                return float(v.replace(",", "."))
+            except ValueError:
+                return None
+        return None
+
+    pay_per_hour = _num(pay_per_hour)
+    evening_bonus = _num(evening_bonus)
+    night_bonus = _num(night_bonus)
     if pay_per_hour is None and evening_bonus is None and night_bonus is None:
         return 0.0
     total = 0.0
