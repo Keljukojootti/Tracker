@@ -199,6 +199,8 @@ def draw_calendar(app):
         for ln in textwrap.wrap(note, width=wrap_w):
             if note_y >= h:
                 break
-            app._safe_addstr(note_y, text_x, ln,
-                             curses.color_pair(C_NOTE))
+            app._safe_addstr(
+                note_y, text_x, ln,
+                curses.color_pair(C_NOTE)
+            )
             note_y += 1

@@ -402,17 +402,22 @@ def _confirm_delete(app, title, what, preview, question):
             return False
 
 
+def confirm_delete_dialog(app, title, what, preview, question):
+    """Ask a delete confirmation. Returns True on Enter, False on Esc."""
+    return _confirm_delete(app, title, what, preview, question)
+
+
 def confirm_delete_note_dialog(app, note):
     """Ask before deleting a day's note. Returns True on Enter, False on Esc."""
-    return _confirm_delete(app, "DELETE NOTE", "This day has a note:",
-                           f'"{note}"', "Delete this note?")
+    return confirm_delete_dialog(
+        app, "DELETE NOTE", "This day has a note:",
+        f'"{note}"', "Delete this note?")
 
 
 def confirm_delete_entry_dialog(app, item):
     """Ask before deleting an entry. Returns True on Enter, False on Esc."""
     start = item.get("start") or "--:--"
     end = item.get("end") or "--:--"
-    return _confirm_delete(app, "DELETE ENTRY",
-                           f"Entry {start} - {end}",
-                           f"({start} - {end})",
-                           "Delete this entry?")
+    return confirm_delete_dialog(
+        app, "DELETE ENTRY", f"Entry {start} - {end}",
+        f"({start} - {end})", "Delete this entry?")
